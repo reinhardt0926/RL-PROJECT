@@ -13,9 +13,8 @@ HalfCheetah-v4 환경에서 200만 타임스텝 학습 후 평가한 최종 성�
 | **VPG** | -223.79 | 52.94 | -403.80 ~ -180.68 | 1398.92s | 178.55 | 낮은 성능 |
 | **REINFORCE** | -144830.79 | 22316.23 | -184965.82 ~ -97390.12 | 3343.24s | 50.60 | 매우 낮은 성능, 불안정 |
 
-> **실험 설정**: HalfCheetah-v4, Forward Constraint, 총 2,000,000 타임스텝  
-> **상세 결과**: `results/experiment_20251112_144400/` 참조  
-> **전체 실험 결과**: [📦 Google Drive 링크](실험결과_링크_추가) (모델 파일, 비디오, 상세 데이터 포함)
+> **실험 설정**: HalfCheetah-v4, Forward Constraint, 총 2,000,000 타임스텝    
+> **전체 실험 결과**: [📦 Google Drive 링크](https://drive.google.com/drive/folders/12-0AvD3BcryDM4T3NM7bzXmtyxdNvJaA?usp=drive_link) (모델 파일, 비디오, 상세 데이터 포함)
 >
 > Google Drive에는 다음 내용이 포함되어 있습니다:
 > - 학습된 모델 파일들 (`models/` 폴더: 각 알고리즘의 `model.pth`, `config.json`, `training_stats.json`)

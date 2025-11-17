@@ -90,7 +90,6 @@ logs/
 results/
 tensorboard_logs/
 models/
-videos/
 *.log
 build/
 dist/

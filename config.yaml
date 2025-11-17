@@ -1,0 +1,164 @@
+# config.yaml - Main configuration file for RL experiments
+
+# Environment settings
+environment:
+  name: "HalfCheetah-v4"
+  render_mode: "rgb_array"  # Use "human" for real-time visualization
+  max_episode_steps: 1000
+  n_envs: 4  # Number of parallel environments
+  # Constraints for HalfCheetah to encourage forward locomotion
+  constraint_type: "forward"  # Options: "forward", "strict", or null (no constraint)
+  # Forward constraint parameters (only used if constraint_type is "forward")
+  max_distance: 100.0  # Maximum x-axis distance from origin before termination
+  max_y_distance: 10.0  # Maximum lateral (y-axis) distance from origin
+  min_z_height: 0.5  # Minimum height (z-axis) - if below, considered fallen (increased from 0.3)
+  check_3d_bounds: true  # Check 3D bounds (x, y, z) or just x-axis
+  check_upside_down: true  # Check if robot is upside down or tilted too much
+  max_tilt_angle: 1.5  # Maximum tilt angle in radians (about 86 degrees) - more lenient
+  exploration_steps: 50  # Steps to allow exploration before strict constraints
+  backward_penalty: 0.5  # Not used anymore - using additive penalties instead
+  forward_bonus: 1.0  # Not used anymore - using additive bonuses instead
+  # Strict constraint parameters (only used if constraint_type is "strict")
+  backward_threshold: -0.1  # Velocity threshold for backward movement
+  max_steps_backward: 50  # Max consecutive backward steps before termination
+
+# Training settings
+training:
+  total_timesteps: 2000000  # 1000000 → 2000000 (더 긴 학습으로 성능 향상)
+  eval_freq: 10000
+  n_eval_episodes: 10
+  save_freq: 50000
+  seed: 42
+  device: "auto"  # "cuda", "cpu", or "auto"
+
+# Algorithm hyperparameters
+algorithms:
+  
+  dqn:
+    learning_rate: 0.0001  # 유지
+    buffer_size: 200000  # 100000 → 200000 (더 큰 버퍼)
+    learning_starts: 50000  # 유지
+    batch_size: 64  # 32 → 64 (더 큰 배치)
+    tau: 0.005  # 유지
+    gamma: 0.99  # 유지
+    train_freq: 4  # 유지
+    gradient_steps: 1  # 유지
+    target_update_interval: 10000  # 유지
+    exploration_fraction: 0.2  # 0.1 → 0.2 (더 긴 탐색)
+    exploration_initial_eps: 1.0  # 유지
+    exploration_final_eps: 0.02  # 0.05 → 0.02 (더 적극적 탐색)
+  
+  ddqn:
+    learning_rate: 0.0001  # 유지
+    buffer_size: 200000  # 100000 → 200000 (더 큰 버퍼)
+    learning_starts: 1000  # 유지
+    batch_size: 64  # 32 → 64 (더 큰 배치)
+    gamma: 0.99  # 유지
+    train_freq: 4  # 유지
+    target_update_interval: 1000  # 유지
+    exploration_initial_eps: 1.0  # 유지
+    exploration_final_eps: 0.02  # 0.01 → 0.02 (더 적극적 탐색)
+    epsilon_decay: 0.9955  # 0.995 → 0.9955 (더 느린 감소, 더 긴 탐색)
+    hidden_dim: 128  # 유지
+    max_grad_norm: 10  # 유지
+  
+  reinforce:
+    learning_rate: 0.0005  # 0.001 → 0.0005 (너무 높으면 불안정, 중간값)
+    gamma: 0.99  # 유지
+    hidden_dim: 256  # 유지
+    max_grad_norm: 0.5  # 유지
+    # REINFORCE 전용 환경 설정 (보수적 접근)
+    environment:
+      exploration_steps: 50  # 100 → 150 (더 긴 탐색으로 다양한 동작 시도)
+      max_tilt_angle: 1.5  # 유지
+      min_z_height: 0.5  # 유지
+      # forward_velocity_scale: 0.2  # 0.5 → 0.2 (너무 크면 reward 왜곡, 보수적 증가)
+      # backward_penalty_scale: 0.2  # 0.5 → 0.2 (너무 크면 학습 방해, 보수적 증가)
+  
+  vpg:
+    learning_rate: 0.0005  # 원래 설정 유지 (안정성)
+    n_steps: 4096  # 원래 설정 유지 (큰 배치 필요)
+    gamma: 0.99  # 유지
+    gae_lambda: 0.95  # 유지
+    vf_coef: 0.5  # 원래 설정 유지
+    ent_coef: 0.03  # 0.02 → 0.025 (미세 증가, 탐색 강화로 네 다리 동작 학습)
+    hidden_dim: 256  # 유지
+    max_grad_norm: 0.5  # 유지
+    # VPG 전용 환경 설정 (더 긴 탐색 허용)
+    environment:
+      exploration_steps: 150  # 50 → 75 (VPG 전용, 더 긴 탐색으로 다양한 동작 시도)
+      
+  
+  a2c:
+    learning_rate: 0.0007  # 최고 성능 조건 (experiment_20251106_113916)
+    n_steps: 20  # 최고 성능 조건 (experiment_20251106_113916)
+    gamma: 0.99  # 유지
+    gae_lambda: 0.95  # 유지 (GAE 사용)
+    ent_coef: 0.025  # 0.02 → 0.025 (더 강한 탐색)
+    vf_coef: 0.5
+    max_grad_norm: 0.5  # 유지
+    use_rms_prop: true  # 유지
+    normalize_advantage: true  # 유지 (안정성)
+    # A2C 전용 환경 설정 (기본 environment 설정을 오버라이드)
+    environment:
+      n_envs: 8  # 4 → 8 (병렬 환경 증가, A2C 성능 향상 기대)
+    # environment:
+    #   exploration_steps: 75  # 50 → 75 (A2C 전용, 더 긴 탐색 허용)
+  
+  ppo:
+    learning_rate: 0.0003  # 유지 (표준값) 
+    n_steps: 4096  # 2048 → 4096 (더 큰 배치로 안정적 학습)
+    batch_size: 128  # 64 → 128 (더 큰 배치)
+    n_epochs: 10  # 유지
+    gamma: 0.99  # 유지
+    gae_lambda: 0.95  # 유지
+    clip_range: 0.2  # 유지
+    clip_range_vf: null
+    ent_coef: 0.01  # 0.0 → 0.01 (탐색 증가, 네 다리 동작 학습)
+    vf_coef: 0.5  # 유지
+    max_grad_norm: 0.5  # 유지
+    target_kl: null
+  
+  ddpg:
+    learning_rate: 0.001  # 유지
+    buffer_size: 1000000  # 유지
+    learning_starts: 100  # 유지
+    batch_size: 256  # 100 → 256 (더 큰 배치, 안정적 학습)
+    tau: 0.005  # 유지
+    gamma: 0.99  # 유지
+    train_freq: 1  # 유지
+    gradient_steps: 1  # 유지
+    action_noise: "normal"  # 유지
+    noise_std: 0.15  # 0.1 → 0.15 (더 강한 탐색)
+  
+  sac:
+    learning_rate: 0.0003  # 유지 (이미 최고 성능)
+    buffer_size: 1000000  # 유지
+    learning_starts: 100  # 유지
+    batch_size: 512  # 256 → 512 (더 큰 배치, 더 안정적)
+    tau: 0.005  # 유지
+    gamma: 0.99  # 유지
+    train_freq: 1  # 유지
+    gradient_steps: 1  # 유지
+    ent_coef: "auto"  # 유지 (자동 튜닝)
+    target_update_interval: 1  # 유지
+    target_entropy: "auto"  # 유지
+    use_sde: false  # 유지
+
+# Logging settings
+logging:
+  log_dir: "./logs"
+  tensorboard_log: "./tensorboard_logs"
+  model_dir: "./models"
+  video_dir: "./videos"
+  results_dir: "./results"
+  wandb_project: "rl-algorithms-comparison"
+  wandb_entity: null  # Your wandb username/team
+
+# Evaluation settings
+evaluation:
+  record_video: true
+  video_freq: 5  # Record every 5th evaluation
+  deterministic: true
+  render: false  # Set to true for real-time rendering during evaluation
+

@@ -1,5 +1,11 @@
 # Reinforcement Learning Algorithm Comparison Framework
 
+## 📄 보고서
+
+![Report Summary](./docs/강화학습PROJECT_summary.png)
+[전체 보고서 다운로드](./docs/강화학습개론PROJECT_일조_120250388_서희동.pdf)
+
+
 ## 📊 실험 결과 요약
 
 HalfCheetah-v4 환경에서 200만 타임스텝 학습 후 평가한 최종 성능 비교 결과입니다.
@@ -145,14 +151,13 @@ MuJoCo 기반 로봇 환경(HalfCheetah-v4)에서 여러 강화학습 알고리�
 
 ### 의존성 설치
 ```bash
-python -m venv rl_env
-source rl_env/bin/activate      # Windows: rl_env\Scripts\activate
-pip install -r requirements.txt
-```
+# Conda 환경 생성 (Python 3.9+)
+conda create -n rl_env python=3.9
+conda activate rl_env
 
-### OpenGL 백엔드 준비 (Headless Linux)
-```bash
-conda activate RLENV
+# pip로 Python 패키지 설치
+pip install -r requirements.txt
+
 
 # GPU가 있고 EGL을 사용할 경우 (권장, visualize.py는 기본적으로 EGL을 먼저 시도)
 # EGL은 자동으로 시도되므로 별도 설정 불필요
@@ -175,13 +180,14 @@ export PYOPENGL_PLATFORM=osmesa
 ```
 RL-REVIEW01/
 ├── algorithms/           # 알고리즘 구현
+├── asserts/videos/       # 알고리즘 최종 결과 동영상
 ├── env_wrappers.py       # HalfCheetah 제약 환경
 ├── config.yaml           # 실험 설정
 ├── train_compare.py      # 학습/비교 스크립트
 ├── visualize.py          # 시각화 스크립트
 ├── results/              # 실험 결과 (자동 생성)
-├── report/               # 실험 보고서 및 분석
-└── logs/, models/, videos/ ...
+└── docs/                 # 보고서
+
 ```
 
 ---
